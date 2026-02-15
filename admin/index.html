@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - YakinHalal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-100 h-screen w-full flex items-center justify-center">
+
+  <div class="bg-white rounded-xl shadow-2xl overflow-hidden flex w-full max-w-3xl h-[500px] m-4">
+
+    <div class="w-1/2 bg-slate-800 hidden md:flex flex-col items-center justify-center text-white p-8">
+        <div class="bg-slate-700 p-4 rounded-full mb-4">
+            <i class="fa-solid fa-user-shield text-4xl"></i>
+        </div>
+        <h2 class="text-2xl font-bold">Admin Portal</h2>
+        <p class="text-slate-400 text-sm mt-2 text-center">System Management & Content Moderation</p>
+    </div>
+
+    <div class="w-full md:w-1/2 p-8 flex flex-col justify-center">
+      <div class="text-center md:text-left mb-8">
+        <h2 class="text-2xl font-bold text-gray-800">Sign In</h2>
+        <p class="text-gray-500 text-sm">Enter your admin credentials</p>
+      </div>
+
+      <form id="loginForm" class="space-y-5">
+        <div>
+            <label class="block text-gray-700 text-sm font-bold mb-2">Admin Email</label>
+            <input type="email" id="email" placeholder="admin@yakinhalal.com" required
+                class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-300 focus:border-slate-800 focus:ring-0 focus:outline-none transition">
+        </div>
+
+        <div>
+            <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+            <input type="password" id="password" placeholder="••••••••" required
+                class="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-300 focus:border-slate-800 focus:ring-0 focus:outline-none transition">
+        </div>
+
+        <button type="submit"
+            class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-lg shadow-md transition transform hover:scale-[1.02]">
+            Access Dashboard
+        </button>
+      </form>
+
+      <div class="mt-6 text-center">
+        <a href="../index.html" class="text-xs text-gray-400 hover:text-slate-800">← Back to Restaurant Portal</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { auth, db } from "../firebase-config.js";
+    import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const loginForm = document.getElementById("loginForm");
+
+    // Check if user is admin
+    async function isUserAdmin(user) {
+      if (user.email && user.email.endsWith("@yakinhalal.com")) return true;
+      try {
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        if (userDoc.exists() && userDoc.data().role === "admin") return true;
+      } catch (e) { console.error("Error checking admin:", e); }
+      return false;
+    }
+
+    // Check current auth state
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const isAdmin = await isUserAdmin(user);
+        if (isAdmin) {
+          // Admin is logged in, go to admin dashboard
+          window.location.href = "dashboard.html";
+        } else {
+          // Not admin - show message but DON'T sign out (to keep owner portal working)
+          document.querySelector('form').innerHTML = `
+            <div class="text-center py-8">
+              <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
+                <i class="fa-solid fa-triangle-exclamation text-3xl text-yellow-500 mb-3"></i>
+                <h3 class="font-bold text-gray-800 mb-2">Admin Access Only</h3>
+                <p class="text-gray-600 text-sm mb-4">You are currently logged in as a Restaurant Owner.<br>This portal is for administrators only.</p>
+                <a href="../dashboard.html" class="inline-block bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-6 rounded-lg transition">
+                  <i class="fa-solid fa-arrow-left mr-2"></i> Go to Owner Portal
+                </a>
+              </div>
+              <button onclick="signOutAndRefresh()" class="text-sm text-gray-500 hover:text-gray-700 underline">
+                Sign out and login as Admin
+              </button>
+            </div>
+          `;
+        }
+      }
+    });
+
+    // Global function for sign out button
+    window.signOutAndRefresh = async () => {
+      await signOut(auth);
+      window.location.reload();
+    };
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const btn = document.querySelector('button[type="submit"]');
+
+      const originalText = btn.innerText;
+      btn.innerText = "Verifying...";
+      btn.disabled = true;
+      btn.classList.add("opacity-70");
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        // Check if user has admin role
+        const isAdmin = await isUserAdmin(user);
+        
+        if (isAdmin) {
+          window.location.href = "dashboard.html";
+        } else {
+          alert("Access denied. Admins only!");
+          await signOut(auth);
+          btn.innerText = originalText;
+          btn.disabled = false;
+          btn.classList.remove("opacity-70");
+        }
+      } catch (error) {
+        alert("Login Failed: " + error.message);
+        btn.innerText = originalText;
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
+      }
+    });
+  </script>
+</body>
+</html>

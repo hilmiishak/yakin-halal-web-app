@@ -1,0 +1,40 @@
+body {
+  font-family: "Poppins", sans-serif;
+  background: #f7f8fa;
+  margin: 20px;
+}
+
+#restaurantList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+#restaurantList div {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  padding: 15px;
+  transition: transform 0.2s ease;
+}
+
+#restaurantList div:hover {
+  transform: translateY(-5px);
+}
+
+h2 {
+  text-align: center;
+}
+
+button {
+  background: #1a73e8;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #155ab6;
+}

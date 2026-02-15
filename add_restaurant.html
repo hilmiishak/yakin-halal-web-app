@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Restaurant - YakinHalal</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-hover: #0f766e;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-nav { margin-bottom: 20px; }
+        .header-nav a {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .header-nav a:hover { text-decoration: underline; }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+            font-size: 1.8rem;
+        }
+
+        .form-subtitle {
+            color: var(--text-light);
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        /* Section Styling */
+        .form-section {
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .section-header i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .full-width { grid-column: span 2; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        label .required {
+            color: var(--danger);
+        }
+
+        .label-hint {
+            font-weight: 400;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* MAP SECTION STYLES */
+        .map-section {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        #map { 
+            height: 350px; 
+            width: 100%; 
+            border-radius: 8px; 
+            border: 2px solid var(--border); 
+            z-index: 1;
+            margin-bottom: 15px;
+        }
+
+        .map-search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .map-search-container input {
+            flex: 1;
+        }
+
+        .map-search-container button {
+            background: var(--text-dark);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .map-search-container button:hover {
+            background: #374151;
+        }
+
+        .btn-location {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-bottom: 15px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-location:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .coord-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* File Upload Styling */
+        .file-input-wrapper {
+            border: 2px dashed var(--border);
+            padding: 20px;
+            border-radius: 10px;
+            background: #fafafa;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .file-input-wrapper:hover {
+            border-color: var(--primary);
+            background: #f0fdfa;
+        }
+
+        .file-input-wrapper i {
+            font-size: 2rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .file-input-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            border: none;
+            padding: 0;
+            font-size: 0.9rem;
+        }
+
+        .file-hint {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 8px;
+        }
+
+        /* Checkbox Styling */
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--primary);
+            background: #f0fdfa;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .info-box i {
+            color: var(--warning);
+            font-size: 1.2rem;
+        }
+
+        .info-box p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #92400e;
+            line-height: 1.5;
+        }
+
+        /* Submit Button */
+        #submitBtn {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        #submitBtn:hover {
+            background-color: #059669;
+            transform: translateY(-1px);
+        }
+
+        #submitBtn:disabled { 
+            background-color: #9ca3af; 
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Progress Indicator */
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            right: 40px;
+            height: 4px;
+            background: var(--border);
+            z-index: 0;
+            border-radius: 2px;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            height: 4px;
+            background: var(--primary);
+            z-index: 1;
+            border-radius: 2px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            z-index: 2;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .progress-step:hover {
+            transform: scale(1.05);
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--border);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .step-circle .step-num {
+            transition: opacity 0.2s;
+        }
+
+        .step-circle .step-check {
+            position: absolute;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .progress-step.active .step-circle {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.2);
+        }
+
+        .progress-step.completed .step-circle {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .progress-step.completed .step-circle .step-num {
+            opacity: 0;
+        }
+
+        .progress-step.completed .step-circle .step-check {
+            opacity: 1;
+        }
+
+        .step-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-align: center;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .progress-step.active .step-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .progress-step.completed .step-label {
+            color: var(--success);
+        }
+
+        /* Smooth scroll for sections */
+        .form-section {
+            scroll-margin-top: 20px;
+        }
+
+        /* Section highlight animation */
+        .form-section.highlight {
+            animation: sectionPulse 0.5s ease;
+        }
+
+        @keyframes sectionPulse {
+            0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(13, 148, 136, 0.1); }
+            100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-nav">
+            <a href="dashboard.html"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+        
+        <h2 id="formTitle"><i class="fa-solid fa-store"></i> Submit Your Restaurant</h2>
+        <p class="form-subtitle">Complete the form below for halal certification verification. All fields marked with <span style="color: var(--danger);">*</span> are required.</p>
+
+        <!-- Progress Indicator -->
+        <div class="progress-bar">
+            <div class="progress-line" id="progressLine"></div>
+            <div class="progress-step" data-section="1" onclick="scrollToSection(1)">
+                <div class="step-circle">
+                    <span class="step-num">1</span>
+                    <i class="fa-solid fa-check step-check"></i>
+                </div>
+                <span class="step-label">Business Info</span>
+            </div>
+            <div class="progress-step" data-section="2" onclick="scrollToSection(2)">
+                <div class="step-circle">
+                    <span class="step-num">2</span>
+                    <i class="fa-solid fa-check step-check"></i>
+                </div>
+                <span class="step-label">Location</span>
+            </div>
+            <div class="progress-step" data-section="3" onclick="scrollToSection(3)">
+                <div class="step-circle">
+                    <span class="step-num">3</span>
+                    <i class="fa-solid fa-check step-check"></i>
+                </div>
+                <span class="step-label">Halal Cert</span>
+            </div>
+            <div class="progress-step" data-section="4" onclick="scrollToSection(4)">
+                <div class="step-circle">
+                    <span class="step-num">4</span>
+                    <i class="fa-solid fa-check step-check"></i>
+                </div>
+                <span class="step-label">Declaration</span>
+            </div>
+        </div>
+
+        <form id="restaurantForm">
+
+            <!-- SECTION 1: Business Information -->
+            <div class="form-section" id="section1" data-section="1">
+                <div class="section-header">
+                    <i class="fa-solid fa-building"></i>
+                    <h3>Business Information</h3>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="name">Restaurant Name <span class="required">*</span></label>
+                        <input type="text" id="name" placeholder="e.g. Restoran Warung Sedap Sdn Bhd" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="businessRegNo">Business Registration No. (SSM) <span class="required">*</span></label>
+                        <input type="text" id="businessRegNo" placeholder="e.g. 202301012345 (12 digits)" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ownerName">Owner / PIC Name <span class="required">*</span></label>
+                        <input type="text" id="ownerName" placeholder="Full name as per IC" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ownerIC">Owner IC Number <span class="required">*</span></label>
+                        <input type="text" id="ownerIC" placeholder="e.g. 900101-14-5678" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Contact Number <span class="required">*</span></label>
+                        <input type="tel" id="phone" placeholder="e.g. 012-3456789" required />
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="description">Business Description <span class="required">*</span></label>
+                        <textarea id="description" placeholder="Describe your restaurant, specialty dishes, and services..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cuisine">Cuisine Type <span class="required">*</span></label>
+                        <select id="cuisine" required>
+                            <option value="">-- Select Cuisine --</option>
+                            <option value="Malaysian Food">Malaysian Food</option>
+                            <option value="Japanese Cuisine">Japanese Cuisine</option>
+                            <option value="Indo Food">Indo Food</option>
+                            <option value="Thai Food">Thai Food</option>
+                            <option value="Western (Burgers & Pizza)">Western (Burgers & Pizza)</option>
+                            <option value="Korean Cuisine">Korean Cuisine</option>
+                            <option value="Middle Eastern">Middle Eastern</option>
+                            <option value="Indian Cuisine">Indian Cuisine</option>
+                            <option value="Chinese Muslim">Chinese Muslim</option>
+                            <option value="Vegetarian">Vegetarian</option>
+                            <option value="Seafood">Seafood</option>
+                            <option value="Beverages & Cafe">Beverages & Cafe</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="openingHours">Operating Hours <span class="required">*</span></label>
+                        <input type="text" id="openingHours" placeholder="e.g. 8:00 AM - 10:00 PM" required />
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Location -->
+            <div class="form-section" id="section2" data-section="2">
+                <div class="section-header">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <h3>Restaurant Location</h3>
+                </div>
+                <div class="full-width map-section">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label for="location">Full Address <span class="required">*</span></label>
+                        <input type="text" id="location" placeholder="e.g. No. 12, Jalan Merdeka, Taman Sentosa, 43000 Kajang, Selangor" required />
+                    </div>
+
+                    <label style="display:block; margin-bottom:10px; font-weight: 500;">Pin Location on Map <span class="required">*</span></label>
+
+                    <div class="map-search-container">
+                        <input type="text" id="mapSearchInput" placeholder="Search location (e.g. KLCC, Bangi, Putrajaya)...">
+                        <button type="button" id="searchLocationBtn"><i class="fa-solid fa-search"></i> Search</button>
+                    </div>
+
+                    <div id="map"></div>
+                    
+                    <button type="button" id="getCurrentLocBtn" class="btn-location">
+                        <i class="fa-solid fa-crosshairs"></i> Use My Current Location
+                    </button>
+
+                    <div class="coord-group">
+                        <div class="form-group">
+                            <label for="latitude">Latitude</label>
+                            <input type="number" id="latitude" placeholder="Latitude" step="any" required readonly />
+                        </div>
+                        <div class="form-group">
+                            <label for="longitude">Longitude</label>
+                            <input type="number" id="longitude" placeholder="Longitude" step="any" required readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: JAKIM Halal Certification -->
+            <div class="form-section" id="section3" data-section="3">
+                <div class="section-header">
+                    <i class="fa-solid fa-certificate"></i>
+                    <h3>JAKIM Halal Certification Details</h3>
+                </div>
+
+                <div class="info-box full-width" style="margin-bottom: 20px;">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <p>Please provide your valid JAKIM/JAIN/MAIN halal certificate details. Your application will be reviewed by our admin team to verify the halal status before approval.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="certificateStatus">Certificate Status <span class="required">*</span></label>
+                        <select id="certificateStatus" required>
+                            <option value="">-- Select Status --</option>
+                            <option value="JAKIM Certified">JAKIM Certified</option>
+                            <option value="JAIN/MAIN Certified">JAIN/MAIN Certified (State)</option>
+                            <option value="Pending Application">Pending Application</option>
+                            <option value="In Renewal Process">In Renewal Process</option>
+                            <option value="Self-Declared Muslim Owned">Self-Declared Muslim Owned</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="certNumber">Certificate Number <span class="label-hint">(if certified)</span></label>
+                        <input type="text" id="certNumber" placeholder="e.g. JAKIM(S)/100-2/1/2023" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="certIssueDate">Issue Date</label>
+                        <input type="date" id="certIssueDate" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="certExpiryDate">Expiry Date</label>
+                        <input type="date" id="certExpiryDate" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="certCategory">Halal Category <span class="required">*</span></label>
+                        <select id="certCategory" required>
+                            <option value="">-- Select Category --</option>
+                            <option value="Restaurant">Restaurant / Food Premises</option>
+                            <option value="Catering">Catering Services</option>
+                            <option value="Food Truck">Food Truck / Mobile Kitchen</option>
+                            <option value="Hotel Kitchen">Hotel Kitchen</option>
+                            <option value="Cloud Kitchen">Cloud Kitchen / Delivery Only</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="certIssuingBody">Issuing Body</label>
+                        <select id="certIssuingBody">
+                            <option value="">-- Select --</option>
+                            <option value="JAKIM">JAKIM (Federal)</option>
+                            <option value="JAIS">JAIS (Selangor)</option>
+                            <option value="JAWI">JAWI (Wilayah Persekutuan)</option>
+                            <option value="MAIK">MAIK (Kelantan)</option>
+                            <option value="MAINJ">MAINJ (Johor)</option>
+                            <option value="MAIPS">MAIPS (Perlis)</option>
+                            <option value="MAIM">MAIM (Melaka)</option>
+                            <option value="MAINS">MAINS (Negeri Sembilan)</option>
+                            <option value="MAIPP">MAIPP (Pulau Pinang)</option>
+                            <option value="MAIPK">MAIPK (Perak)</option>
+                            <option value="MAIDAM">MAIDAM (Terengganu)</option>
+                            <option value="MAIK">MAIK (Kedah)</option>
+                            <option value="JAHEAIK">JAHEAIK (Pahang)</option>
+                            <option value="MUIS">MUIS (Sabah)</option>
+                            <option value="MIS">MIS (Sarawak)</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Certificate Upload (Image only) -->
+                    <div class="form-group full-width" id="certificateUploadGroup">
+                        <div class="file-input-wrapper">
+                            <i class="fa-solid fa-image" id="certUploadIcon"></i>
+                            <label for="certificate" id="certUploadLabel">Upload Halal Certificate Image <span class="required">*</span></label>
+                            <input type="file" id="certificate" accept=".jpg,.jpeg,.png" />
+                            <p class="file-hint" id="certUploadHint">Accepted formats: JPG, PNG (Max 5MB). Please upload a clear photo or scan of your halal certificate.</p>
+                        </div>
+                    </div>
+
+                    <!-- Restaurant Image Upload -->
+                    <div class="form-group full-width">
+                        <div class="file-input-wrapper">
+                            <i class="fa-solid fa-image"></i>
+                            <label for="restaurantImage">Upload Restaurant Photo <span class="required">*</span></label>
+                            <input type="file" id="restaurantImage" accept=".jpg,.jpeg,.png" />
+                            <p class="file-hint">Upload a clear photo of your restaurant exterior or interior. This will be displayed to customers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: Halal Compliance Declaration -->
+            <div class="form-section" id="section4" data-section="4">
+                <div class="section-header">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <h3>Halal Compliance Declaration</h3>
+                </div>
+
+                <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px;">
+                    Please confirm that your establishment meets the following JAKIM halal requirements:
+                </p>
+
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="declare1" required />
+                        <label for="declare1">All food ingredients and raw materials used are halal certified or verified halal. <span class="required">*</span></label>
+                    </div>
+
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="declare2" required />
+                        <label for="declare2">The kitchen and food preparation areas are free from non-halal contamination. Separate utensils are used. <span class="required">*</span></label>
+                    </div>
+
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="declare3" required />
+                        <label for="declare3">At least one Muslim staff member supervises the food preparation process at all times. <span class="required">*</span></label>
+                    </div>
+
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="declare4" required />
+                        <label for="declare4">No alcoholic beverages or pork-based products are served or stored on the premises. <span class="required">*</span></label>
+                    </div>
+
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="declare5" required />
+                        <label for="declare5">I confirm all information provided is true and accurate. I understand that providing false information may result in rejection or removal from the platform. <span class="required">*</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn" class="full-width">
+                <i class="fa-solid fa-paper-plane"></i> Submit for Approval
+            </button>
+
+        </form>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Progress Bar Interactive Script -->
+    <script>
+        // Section validation rules
+        const sectionFields = {
+            1: ['name', 'businessRegNo', 'ownerName', 'ownerIC', 'phone', 'description', 'cuisine', 'openingHours'],
+            2: ['location', 'latitude', 'longitude'],
+            3: ['certificateStatus', 'certCategory'],
+            4: ['declare1', 'declare2', 'declare3', 'declare4', 'declare5']
+        };
+
+        // Check if section is complete
+        function isSectionComplete(sectionNum) {
+            const fields = sectionFields[sectionNum];
+            for (const fieldId of fields) {
+                const field = document.getElementById(fieldId);
+                if (!field) continue;
+                
+                if (field.type === 'checkbox') {
+                    if (!field.checked) return false;
+                } else {
+                    if (!field.value || field.value.trim() === '' || field.value === '') return false;
+                }
+            }
+            return true;
+        }
+
+        // Update progress bar UI
+        function updateProgressBar() {
+            const steps = document.querySelectorAll('.progress-step');
+            let completedCount = 0;
+            
+            steps.forEach((step, index) => {
+                const sectionNum = index + 1;
+                const isComplete = isSectionComplete(sectionNum);
+                
+                if (isComplete) {
+                    step.classList.add('completed');
+                    completedCount++;
+                } else {
+                    step.classList.remove('completed');
+                }
+            });
+
+            // Update progress line
+            const progressLine = document.getElementById('progressLine');
+            const totalSections = 4;
+            const progressPercent = (completedCount / totalSections) * 100;
+            progressLine.style.width = `calc(${progressPercent}% - 40px)`;
+        }
+
+        // Scroll to section
+        function scrollToSection(sectionNum) {
+            const section = document.getElementById(`section${sectionNum}`);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                section.classList.add('highlight');
+                setTimeout(() => section.classList.remove('highlight'), 600);
+            }
+        }
+
+        // Highlight current section based on scroll
+        function updateActiveSection() {
+            const sections = document.querySelectorAll('.form-section[data-section]');
+            const steps = document.querySelectorAll('.progress-step');
+            
+            let currentSection = 1;
+            const scrollPos = window.scrollY + 150;
+
+            sections.forEach((section) => {
+                const sectionTop = section.offsetTop;
+                const sectionNum = parseInt(section.dataset.section);
+                
+                if (scrollPos >= sectionTop) {
+                    currentSection = sectionNum;
+                }
+            });
+
+            steps.forEach((step, index) => {
+                const stepNum = index + 1;
+                if (stepNum === currentSection) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+        }
+
+        // Initialize on DOM load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set first section as active
+            document.querySelector('.progress-step[data-section="1"]').classList.add('active');
+
+            // Listen for input changes to update completion status
+            const form = document.getElementById('restaurantForm');
+            form.addEventListener('input', updateProgressBar);
+            form.addEventListener('change', updateProgressBar);
+
+            // Listen for scroll to update active section
+            window.addEventListener('scroll', updateActiveSection);
+
+            // Dynamic certificate upload based on status
+            const certStatusSelect = document.getElementById('certificateStatus');
+            const certUploadLabel = document.getElementById('certUploadLabel');
+            const certUploadHint = document.getElementById('certUploadHint');
+            const certUploadIcon = document.getElementById('certUploadIcon');
+            const certificateInput = document.getElementById('certificate');
+
+            certStatusSelect.addEventListener('change', () => {
+                const isSelfDeclared = certStatusSelect.value === 'Self-Declared Muslim Owned';
+                
+                if (isSelfDeclared) {
+                    certUploadLabel.innerHTML = 'Upload Supporting Documents (Optional)';
+                    certUploadHint.textContent = 'Upload SSM registration, owner MyKad, or other supporting documents. This is optional for self-declared establishments.';
+                    certUploadIcon.className = 'fa-solid fa-file-lines';
+                    certificateInput.removeAttribute('required');
+                } else {
+                    certUploadLabel.innerHTML = 'Upload Halal Certificate (PDF/Image) <span class="required">*</span>';
+                    certUploadHint.textContent = 'Accepted formats: PDF, JPG, PNG (Max 10MB). Please upload a clear copy of your halal certificate.';
+                    certUploadIcon.className = 'fa-solid fa-file-pdf';
+                    // Note: We handle validation in JS, not with required attribute
+                }
+            });
+
+            // Initial check
+            updateProgressBar();
+        });
+    </script>
+    
+    <script type="module" src="./firebase-config.js"></script>
+    <script type="module" src="./add_restaurant.js"></script> 
+</body>
+</html>

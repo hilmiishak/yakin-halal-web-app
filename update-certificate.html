@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Certificate - YakinHalal</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style> body { font-family: 'Poppins', sans-serif; } </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+            <a href="dashboard.html" class="flex items-center text-teal-700 text-xl font-bold">
+                <i class="fa-solid fa-arrow-left mr-3"></i> Back to Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="max-w-2xl mx-auto px-4 py-10">
+        
+        <!-- Current Certificate Info -->
+        <div id="currentCertInfo" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fa-solid fa-certificate text-teal-600 mr-3"></i> Current Certificate
+            </h2>
+            <div id="certDetails" class="text-gray-600">
+                <div class="flex justify-center py-8">
+                    <i class="fa-solid fa-spinner fa-spin text-3xl text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Form -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                <i class="fa-solid fa-upload text-teal-600 mr-3"></i> Upload New Certificate
+            </h2>
+
+            <form id="updateCertForm" class="space-y-6">
+                <input type="hidden" id="restaurantId">
+
+                <!-- Certificate Status -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Certificate Status *</label>
+                    <select id="certificateStatus" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        <option value="">Select Status</option>
+                        <option value="JAKIM Certified">JAKIM Certified</option>
+                        <option value="JAIN/MAIN Certified">JAIN/MAIN Certified (State Level)</option>
+                        <option value="Pending Application">Pending Application with JAKIM</option>
+                        <option value="In Renewal Process">Certificate In Renewal Process</option>
+                        <option value="Self-Declared Muslim Owned">Self-Declared Muslim Owned</option>
+                    </select>
+                </div>
+
+                <!-- Certificate Number -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Certificate Number *</label>
+                    <input type="text" id="certNumber" required placeholder="e.g., JAKIM-12345-2024"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                </div>
+
+                <!-- Issuing Body -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Issuing Body *</label>
+                    <select id="certIssuingBody" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                        <option value="">Select Issuing Body</option>
+                        <option value="JAKIM">JAKIM (Federal)</option>
+                        <option value="JAIN Selangor">JAIN Selangor</option>
+                        <option value="JAIS">JAIS (Selangor)</option>
+                        <option value="MAIWP">MAIWP (Wilayah Persekutuan)</option>
+                        <option value="MAIN Pulau Pinang">MAIN Pulau Pinang</option>
+                        <option value="MAIN Johor">MAIN Johor</option>
+                        <option value="Other">Other State Religious Authority</option>
+                    </select>
+                </div>
+
+                <!-- Dates -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Issue Date *</label>
+                        <input type="date" id="certIssueDate" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Expiry Date *</label>
+                        <input type="date" id="certExpiryDate" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                    </div>
+                </div>
+
+                <!-- Certificate Image Upload -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fa-solid fa-image text-teal-500 mr-1"></i> Upload New Certificate Image *
+                    </label>
+                    <div id="pdfDropzone" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-teal-500 transition cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up text-4xl text-gray-400 mb-3"></i>
+                        <p class="text-gray-600">Click to upload or drag and drop</p>
+                        <p class="text-xs text-gray-400 mt-1">JPG, PNG only (max 5MB)</p>
+                        <input type="file" id="certificatePdf" accept=".jpg,.jpeg,.png" class="hidden" required>
+                    </div>
+                    <div id="pdfPreview" class="hidden mt-3 p-3 bg-green-50 rounded-lg flex items-center gap-3">
+                        <i class="fa-solid fa-image text-2xl text-teal-500"></i>
+                        <span id="pdfFileName" class="text-sm text-gray-700 flex-1"></span>
+                        <button type="button" id="removePdf" class="text-red-500 hover:text-red-700">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submitBtn"
+                    class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-lg transition flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Updated Certificate
+                </button>
+            </form>
+        </div>
+
+        <!-- Info Box -->
+        <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <h4 class="font-semibold text-blue-800 flex items-center">
+                <i class="fa-solid fa-circle-info mr-2"></i> Important Note
+            </h4>
+            <p class="text-sm text-blue-700 mt-1">
+                After submitting your updated certificate, admin will review and approve within 1-3 business days. 
+                Your restaurant will remain visible to users during the review process.
+            </p>
+        </div>
+    </div>
+
+    <script type="module" src="./firebase-config.js"></script>
+    <script type="module" src="./update-certificate.js"></script>
+</body>
+</html>

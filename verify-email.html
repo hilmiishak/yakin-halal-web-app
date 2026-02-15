@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - YakinHalal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style> body { font-family: 'Poppins', sans-serif; } </style>
+</head>
+<body class="bg-gray-50 h-screen flex items-center justify-center">
+
+    <div class="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
+        <div class="mb-6">
+            <div class="bg-teal-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto">
+                <i class="fa-solid fa-envelope-open-text text-4xl text-teal-600"></i>
+            </div>
+        </div>
+        
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Check your Inbox</h2>
+        <p class="text-gray-500 mb-6">
+            We sent a verification link to <br>
+            <span id="userEmailSpan" class="font-bold text-gray-800">your email</span>
+        </p>
+
+        <p class="text-sm text-gray-400 mb-8">
+            Click the link in the email to activate your account, then return here to login.
+        </p>
+
+        <button id="goToLoginBtn" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-lg transition mb-3">
+            Back to Login
+        </button>
+
+        <button id="resendBtn" class="text-teal-600 font-semibold hover:underline text-sm">
+            Resend Email
+        </button>
+        <p id="resendMsg" class="text-xs text-gray-400 mt-2 hidden">Email sent! Please wait...</p>
+    </div>
+
+    <script type="module">
+        import { auth } from "./firebase-config.js";
+        import { sendEmailVerification, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+        const userEmailSpan = document.getElementById("userEmailSpan");
+        const resendBtn = document.getElementById("resendBtn");
+        const resendMsg = document.getElementById("resendMsg");
+
+        // Check if user is temporarily logged in (just after registration)
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                userEmailSpan.innerText = user.email;
+            } else {
+                // If they refreshed and lost auth state, redirect to login
+                // window.location.href = "index.html"; 
+                userEmailSpan.innerText = "your registered email";
+            }
+        });
+
+        document.getElementById("goToLoginBtn").addEventListener("click", async () => {
+            await signOut(auth);
+            window.location.href = "index.html";
+        });
+
+        resendBtn.addEventListener("click", async () => {
+            const user = auth.currentUser;
+            if (user) {
+                try {
+                    await sendEmailVerification(user);
+                    resendMsg.classList.remove("hidden");
+                    resendBtn.disabled = true;
+                    resendBtn.classList.add("text-gray-400");
+                    setTimeout(() => {
+                        resendMsg.classList.add("hidden");
+                        resendBtn.disabled = false;
+                        resendBtn.classList.remove("text-gray-400");
+                    }, 60000); // 1 min cooldown
+                } catch (error) {
+                    alert("Error: " + error.message);
+                }
+            } else {
+                alert("Session expired. Please login again to resend.");
+            }
+        });
+    </script>
+</body>
+</html>

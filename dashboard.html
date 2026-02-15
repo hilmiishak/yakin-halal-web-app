@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Restaurants - YakinHalal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style> body { font-family: 'Poppins', sans-serif; } </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+            <div class="flex items-center text-teal-700 text-xl font-bold">
+                <i class="fa-solid fa-utensils mr-2"></i> Partner Portal
+            </div>
+            <button id="logoutBtn" class="text-gray-500 hover:text-red-500 transition font-medium">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+                <p class="text-gray-500">Manage your outlets and check approval status.</p>
+            </div>
+            <button onclick="window.location.href='add_restaurant.html'" 
+                class="mt-4 md:mt-0 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-6 rounded-lg shadow-lg transition flex items-center">
+                <i class="fa-solid fa-plus mr-2"></i> Add New Restaurant
+            </button>
+        </div>
+
+        <div id="loadingMessage" class="text-center py-20 hidden">
+            <i class="fa-solid fa-circle-notch fa-spin text-4xl text-teal-500"></i>
+            <p class="text-gray-500 mt-4">Loading your restaurants...</p>
+        </div>
+
+        <div id="restaurantList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+    </div>
+
+    <script type="module" src="./firebase-config.js"></script>
+    <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Reports - Admin Portal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+  <style> body { font-family: 'Poppins', sans-serif; } </style>
+</head>
+<body class="bg-gray-100 h-screen flex overflow-hidden">
+
+  <aside class="w-64 bg-slate-800 text-white flex flex-col shadow-xl z-10">
+    <div class="p-6 border-b border-slate-700 flex items-center gap-3">
+        <i class="fa-solid fa-user-shield text-2xl text-teal-400"></i>
+        <span class="font-bold text-lg tracking-wide">Admin Portal</span>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-2">
+      <div class="text-xs font-bold text-slate-400 uppercase px-3 mb-2">Overview</div>
+      
+      <a href="home.html" class="flex px-4 py-3 rounded-lg hover:bg-slate-700 text-slate-300 gap-3 transition items-center">
+        <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard
+      </a>
+
+      <div class="text-xs font-bold text-slate-400 uppercase px-3 mb-2 mt-4">Management</div>
+
+      <a href="dashboard.html" class="flex px-4 py-3 rounded-lg hover:bg-slate-700 text-slate-300 gap-3 transition items-center">
+        <i class="fa-solid fa-utensils w-5 text-center"></i> Restaurants
+      </a>
+      <a href="admin-reports.html" class="flex px-4 py-3 rounded-lg bg-slate-700 text-white shadow-md gap-3 transition items-center">
+        <i class="fa-solid fa-triangle-exclamation w-5 text-center"></i> User Reports
+      </a>
+    </nav>
+
+    <div class="p-4 border-t border-slate-700">
+      <button id="logoutBtn" class="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg transition font-medium text-sm">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col h-full relative">
+
+    <header class="bg-white shadow-sm h-16 flex items-center justify-between px-8 z-0">
+        <h2 class="text-xl font-bold text-gray-800">User Complaints</h2>
+
+        <div class="flex bg-gray-100 p-1 rounded-lg" id="filterControls">
+            <button class="px-4 py-1.5 rounded-md text-sm font-medium bg-white shadow-sm text-gray-800 transition filter-btn" data-status="pending">Pending</button>
+            <button class="px-4 py-1.5 rounded-md text-sm font-medium text-gray-500 hover:text-gray-800 transition filter-btn" data-status="resolved">Resolved</button>
+        </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto p-8">
+        <div id="reportsList" class="space-y-4 max-w-5xl mx-auto">
+            <div class="text-center py-20 text-gray-400">
+                <i class="fa-solid fa-spinner fa-spin text-3xl"></i>
+            </div>
+        </div>
+    </div>
+
+  </main>
+
+  <script type="module" src="../firebase-config.js"></script>
+  <script type="module" src="./admin-reports.js"></script>
+</body>
+</html>

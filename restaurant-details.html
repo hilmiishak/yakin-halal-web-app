@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Details - YakinHalal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style> body { font-family: 'Poppins', sans-serif; } </style>
+</head>
+<body class="bg-gray-50 min-h-screen pb-20">
+
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="dashboard.html" class="flex items-center text-gray-500 hover:text-teal-600 transition font-medium">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Back to Dashboard
+            </a>
+            <span class="text-sm text-gray-400">Management Mode</span>
+        </div>
+    </nav>
+
+    <div class="bg-white shadow-sm border-b pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+            <div class="flex flex-col md:flex-row gap-8 items-start">
+                <img id="resImage" src="" class="w-full md:w-48 h-48 object-cover rounded-xl shadow-md bg-gray-200">
+                <div class="flex-1">
+                    <h1 id="resName" class="text-3xl font-bold text-gray-900">Loading...</h1>
+                    <p id="resCuisine" class="text-teal-600 font-medium text-lg mt-1">...</p>
+                    <p id="resLocation" class="text-gray-500 mt-2 flex items-center"><i class="fa-solid fa-location-dot mr-2"></i> ...</p>
+                    
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <button onclick="openEditRestaurantModal()" class="bg-white border border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-600 px-4 py-2 rounded-lg transition text-sm font-medium">
+                            <i class="fa-solid fa-pen mr-2"></i> Edit Details
+                        </button>
+                        <button onclick="deleteRestaurant()" class="bg-white border border-red-200 text-red-600 hover:bg-red-50 px-4 py-2 rounded-lg transition text-sm font-medium">
+                            <i class="fa-solid fa-trash mr-2"></i> Delete Restaurant
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Menu Management</h2>
+            <button onclick="document.getElementById('menuModal').style.display='flex'" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-lg shadow-md transition font-semibold flex items-center">
+                <i class="fa-solid fa-plus mr-2"></i> Add Menu Item
+            </button>
+        </div>
+
+        <div id="menuList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        <div id="noMenuMsg" class="hidden text-center py-12 text-gray-400">
+            <i class="fa-solid fa-bowl-food text-4xl mb-2"></i>
+            <p>No menu items yet.</p>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 mb-20">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-4">Customer Reviews & Replies</h2>
+        
+        <div id="reviewsList" class="space-y-6">
+            </div>
+
+        <div id="noReviewsMsg" class="hidden text-center py-12 text-gray-400 bg-white rounded-xl border border-dashed border-gray-300">
+            <i class="fa-regular fa-comments text-4xl mb-2"></i>
+            <p>No reviews yet.</p>
+        </div>
+    </div>
+
+    <div id="editRestaurantModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 animate-fade-in">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">Edit Restaurant</h3>
+            <form id="editRestaurantForm" class="space-y-4">
+                <input type="text" id="editResName" placeholder="Name" class="w-full border p-3 rounded-lg" required>
+                <select id="editResCuisine" class="w-full border p-3 rounded-lg bg-white" required>
+                    <option value="Malaysian Food">Malaysian Food</option>
+                    <option value="Western (Burgers & Pizza)">Western</option>
+                    <option value="Thai Food">Thai Food</option>
+                    <option value="Indo Food">Indo Food</option>
+                    <option value="Japanese Cuisine">Japanese Cuisine</option>
+                    <option value="Korean Cuisine">Korean Cuisine</option>
+                </select>
+                <input type="text" id="editResLocation" placeholder="Location" class="w-full border p-3 rounded-lg" required>
+                <div class="border-t pt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Update Image (Optional)</label>
+                    <input type="file" id="editResImage" class="w-full text-sm text-gray-500">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="document.getElementById('editRestaurantModal').style.display='none'" class="flex-1 py-3 rounded-lg font-bold text-gray-600 bg-gray-100 hover:bg-gray-200">Cancel</button>
+                    <button type="submit" id="saveResBtn" class="flex-1 py-3 rounded-lg font-bold text-white bg-teal-600 hover:bg-teal-700">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="menuModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
+            <h3 class="text-xl font-bold mb-4 text-gray-800" id="menuModalTitle">Add Menu Item</h3>
+            <form id="menuForm" class="space-y-4">
+                <input type="hidden" id="menuId"> <input type="text" id="menuName" placeholder="Item Name" class="w-full border p-3 rounded-lg" required>
+                <div class="relative">
+                    <span class="absolute left-3 top-3 text-gray-500">RM</span>
+                    <input type="number" id="menuPrice" placeholder="0.00" step="0.01" class="w-full border p-3 pl-10 rounded-lg" required>
+                </div>
+                <textarea id="menuDesc" placeholder="Description" class="w-full border p-3 rounded-lg" rows="2" required></textarea>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Item Image</label>
+                    <input type="file" id="menuImage" class="w-full text-sm text-gray-500">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeMenuModal()" class="flex-1 py-3 rounded-lg font-bold text-gray-600 bg-gray-100 hover:bg-gray-200">Cancel</button>
+                    <button type="submit" id="saveMenuBtn" class="flex-1 py-3 rounded-lg font-bold text-white bg-teal-600 hover:bg-teal-700">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="./firebase-config.js"></script>
+    <script type="module" src="./restaurant-details.js"></script>
+</body>
+</html>
